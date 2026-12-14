@@ -12,7 +12,7 @@
     })();
   </script>
   <meta name="author" content="sato726" />
-  <title>難単語爆速暗記アプリ ver 7.6</title>
+  <title>難単語爆速暗記アプリ ver 7.7</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -65,11 +65,12 @@
     html.mv main { padding-top: 1rem !important; }
     html.mv main > section:first-child { flex-direction: column !important; align-items: stretch !important; gap: 0.5rem !important; }
     html.mv #btn-view-mode { order: -1; align-self: flex-end; }
+    html.mv #btn-view-mode button { min-height: 40px; }
     html.mv #sort-select { flex: 1 1 100%; min-height: 44px; }
     html.mv #field-chips { flex-wrap: wrap !important; overflow: visible !important; gap: 3px !important; }
     html.mv #field-chips button { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.3rem 0.3rem !important; font-size: 10.5px !important; line-height: 1.25 !important; border-radius: 0.875rem !important; text-align: center; }
     html.mv #field-chips button > span { display: block; font-size: 9.5px !important; }
-    html.mv #field-chips button, html.mv #btn-hide-mastered, html.mv #btn-toggle-all-meanings, html.mv #btn-view-mode, html.mv #btn-mv-settings,
+    html.mv #field-chips button, html.mv #btn-hide-mastered, html.mv #btn-toggle-all-meanings, html.mv #btn-mv-settings,
     html.mv #btn-en-US, html.mv #btn-en-GB, html.mv #btn-en-RP, html.mv #btn-ja-toggle, html.mv .rate-btn, html.mv .scope-btn { min-height: 44px; }
     html.mv #btn-start-scope { width: 100%; min-height: 48px; }
     html.mv #sections-container .grid { grid-template-columns: minmax(0, 1fr) !important; }
@@ -99,7 +100,7 @@
       <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex flex-col gap-2 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div id="app-title-block" class="shrink-0">
           <h1 class="font-serif text-lg sm:text-2xl font-semibold tracking-tight bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-800 bg-clip-text text-transparent mt-0.5 whitespace-nowrap">
-            難単語爆速暗記アプリ<span class="ml-1.5 inline-flex flex-col align-middle font-sans text-xs sm:text-sm leading-tight"><span class="font-semibold text-indigo-500/80">ver 7.6</span><span class="text-[10px] sm:text-[11px] font-normal text-slate-300">© sato726</span></span>
+            難単語爆速暗記アプリ<span class="ml-1.5 inline-flex flex-col align-middle font-sans text-xs sm:text-sm leading-tight"><span class="font-semibold text-indigo-500/80">ver 7.7</span><span class="text-[10px] sm:text-[11px] font-normal text-slate-300">© sato726</span></span>
           </h1>
           <button id="btn-mv-settings" type="button" aria-expanded="false" class="mv-only items-center gap-1.5 px-3 rounded-xl border border-indigo-100 bg-white/90 text-sm font-medium text-slate-700 shadow-2xs">音声設定</button>
         </div>
@@ -198,7 +199,10 @@
           </button>
           <div id="field-chips" role="group" aria-label="分野で絞り込む" class="flex w-full items-center gap-1.5 overflow-x-auto sm:flex-wrap pb-0.5"></div>
         </div>
-        <button id="btn-view-mode" type="button" aria-label="表示の切り替え" class="self-start md:self-auto px-3 py-2 rounded-xl border border-slate-200/90 bg-white/90 text-xs sm:text-sm font-medium text-slate-700 hover:border-indigo-200 hover:bg-indigo-50/50 transition-all whitespace-nowrap shadow-2xs">スマホ版</button>
+        <div id="btn-view-mode" role="group" aria-label="表示の切り替え" class="inline-flex self-start md:self-auto rounded-xl border border-indigo-100 bg-slate-100/80 p-1 shadow-2xs">
+          <button type="button" data-view="mobile" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-white/70" aria-pressed="false">スマホ版</button>
+          <button type="button" data-view="pc" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-all whitespace-nowrap bg-indigo-600 text-white shadow-xs" aria-pressed="true">パソコン版</button>
+        </div>
       </section>
 
       <!-- Study Panel -->
@@ -2705,17 +2709,27 @@
     (function () {
       const KEY = 'vocab_view_mode_v1';
       const root = document.documentElement;
-      const modeBtn = document.getElementById('btn-view-mode');
+      const modeBox = document.getElementById('btn-view-mode');
       const setBtn = document.getElementById('btn-mv-settings');
       function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
       function save(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+      const ON = ['bg-indigo-600', 'text-white', 'shadow-xs'];
+      const OFF = ['text-slate-600', 'hover:text-slate-900', 'hover:bg-white/70'];
       function sync() {
         const mobile = root.classList.contains('mv');
-        modeBtn.textContent = mobile ? 'パソコン版' : 'スマホ版';
+        modeBox.querySelectorAll('[data-view]').forEach((btn) => {
+          const active = (btn.dataset.view === 'mobile') === mobile;
+          btn.setAttribute('aria-pressed', String(active));
+          ON.forEach((c) => btn.classList.toggle(c, active));
+          OFF.forEach((c) => btn.classList.toggle(c, !active));
+        });
         if (!mobile) { root.classList.remove('mv-settings-open'); setBtn.setAttribute('aria-expanded', 'false'); }
       }
-      modeBtn.addEventListener('click', () => {
-        const mobile = !root.classList.contains('mv');
+      modeBox.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-view]');
+        if (!btn) return;
+        const mobile = btn.dataset.view === 'mobile';
+        if (mobile === root.classList.contains('mv')) return;
         root.classList.toggle('mv', mobile);
         save(mobile ? 'mobile' : 'pc');
         sync();
