@@ -12,7 +12,7 @@
     })();
   </script>
   <meta name="author" content="sato726" />
-  <title>難単語爆速暗記アプリ ver 8.3</title>
+  <title>難単語爆速暗記アプリ ver 13.4</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -72,7 +72,10 @@
     html.mv #field-chips button > span { display: block; font-size: 9.5px !important; }
     html.mv #field-chips button, html.mv #btn-hide-mastered, html.mv #btn-toggle-all-meanings, html.mv #btn-mv-settings,
     html.mv #btn-en-US, html.mv #btn-en-GB, html.mv #btn-en-RP, html.mv #btn-ja-toggle, html.mv .rate-btn, html.mv .scope-btn { min-height: 44px; }
-    html.mv #btn-start-scope { width: 100%; min-height: 48px; }
+    #study-panel.qb-collapsed > :not(:first-child) { display: none; }
+    #study-panel.qb-collapsed { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    html.mv #btn-toggle-quizbox { min-height: 44px; }
+    html.mv #btn-start-scope, html.mv #btn-start-survival { width: 100%; min-height: 48px; }
     html.mv #sections-container .grid { grid-template-columns: minmax(0, 1fr) !important; }
     html.mv #sections-container article { padding: 1rem !important; }
     html.mv [data-speak-key] { min-height: 40px; }
@@ -100,7 +103,7 @@
       <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex flex-col gap-2 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div id="app-title-block" class="shrink-0">
           <h1 class="font-serif text-lg sm:text-2xl font-semibold tracking-tight bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-800 bg-clip-text text-transparent mt-0.5 whitespace-nowrap">
-            難単語爆速暗記アプリ<span class="ml-1.5 inline-flex flex-col align-middle font-sans text-xs sm:text-sm leading-tight"><span class="font-semibold text-indigo-500/80">ver 8.3</span><span class="text-[10px] sm:text-[11px] font-normal text-slate-300">© sato726</span></span>
+            難単語爆速暗記アプリ<span class="ml-1.5 inline-flex flex-col align-middle font-sans text-xs sm:text-sm leading-tight"><span class="font-semibold text-indigo-500/80">ver 13.4</span><span class="text-[10px] sm:text-[11px] font-normal text-slate-300">© sato726</span></span>
           </h1>
           <button id="btn-mv-settings" type="button" aria-expanded="false" class="mv-only items-center gap-1.5 px-3 rounded-xl border border-indigo-100 bg-white/90 text-sm font-medium text-slate-700 shadow-2xs">音声設定</button>
         </div>
@@ -209,10 +212,12 @@
 
       <!-- Study Panel -->
       <section id="study-panel" class="rounded-2xl border border-indigo-100 bg-white/90 p-4 sm:p-5 shadow-xs space-y-4" aria-label="学習">
-        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex items-center justify-between gap-3">
           <div class="min-w-0">
             <p class="font-semibold text-slate-900">クイズボックス</p>
           </div>
+          <button type="button" id="btn-toggle-quizbox" aria-expanded="true" aria-controls="study-panel"
+            class="shrink-0 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:border-indigo-200 hover:text-slate-900 transition-all">隠す</button>
         </div>
         <div class="space-y-2 border-t border-slate-100 pt-4">
           <div class="grid grid-cols-3 gap-1 rounded-xl border border-indigo-100 bg-slate-100/80 p-1 shadow-2xs" role="group" aria-label="クイズの出題範囲">
@@ -234,21 +239,31 @@
             >
               クイズを始める
             </button>
+            <button
+              id="btn-start-survival"
+              type="button"
+              class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-rose-200 bg-white text-xs sm:text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all whitespace-nowrap shadow-xs"
+            >
+              サバイバルに挑戦
+            </button>
           </div>
           <p id="scope-note" class="text-xs text-slate-500 min-h-[1rem]"></p>
+          <p id="game-best" class="text-xs text-slate-500"></p>
         </div>
         <div>
           <div class="flex h-2 rounded-full overflow-hidden bg-slate-100" role="img" aria-label="学習の進み具合">
             <div id="study-bar-done" class="h-full bg-emerald-500" style="width:0%"></div>
-            <div id="study-bar-solid" class="h-full bg-teal-400" style="width:0%"></div>
             <div id="study-bar-learning" class="h-full bg-amber-400" style="width:0%"></div>
           </div>
           <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
             <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>習得 <b id="study-n-done" class="font-semibold text-slate-800">0</b></span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-teal-400"></span>定着 <b id="study-n-solid" class="font-semibold text-slate-800">0</b></span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>学習中 <b id="study-n-learning" class="font-semibold text-slate-800">0</b></span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>未習得 <b id="study-n-learning" class="font-semibold text-slate-800">0</b></span>
             <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-300"></span>未学習 <b id="study-n-fresh" class="font-semibold text-slate-800">0</b></span>
           </div>
+        </div>
+        <div class="space-y-2 border-t border-slate-100 pt-4">
+          <p class="text-xs font-medium text-slate-500">分野ごとの習得</p>
+          <ul id="field-progress" class="space-y-2"></ul>
         </div>
       </section>
 
@@ -298,7 +313,14 @@
             </button>
           </div>
         </div>
-        <div class="mt-3 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+        <div id="quiz-game-bar" class="mt-2 flex items-center justify-between gap-3 text-xs text-slate-600">
+          <span id="quiz-lives" class="font-semibold text-rose-500 tracking-wider min-h-[1rem]"></span>
+          <span class="ml-auto inline-flex items-center gap-3">
+            <span>スコア <b id="quiz-score" class="tabular-nums text-slate-900">0</b></span>
+            <span id="quiz-combo" class="tabular-nums text-slate-400">コンボ ×0</span>
+          </span>
+        </div>
+        <div class="mt-2 h-1.5 rounded-full bg-slate-100 overflow-hidden">
           <div id="quiz-progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width:0%"></div>
         </div>
       </div>
@@ -1262,6 +1284,23 @@
 
     const SRS_KEY = 'vocab_player_srs_v1';
     const QUIZ_SIZE = 10;
+    const GAME_KEY = 'vocab_game_v1';
+    const SURVIVAL_LIVES = 3;
+
+    function loadGame() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(GAME_KEY) || '{}');
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveGame(g) {
+      try {
+        localStorage.setItem(GAME_KEY, JSON.stringify(g));
+      } catch (_) {}
+    }
 
     function loadSrs() {
       try {
@@ -1525,8 +1564,8 @@
       }
     }
 
-    function speakJapanesePart(sessionId, key, displayLabel, jaText) {
-      if (state.speakSessionId !== sessionId) return;
+    // 日本語は、英語の再生が終わるのを待たず、英語と同時に予約しておく（待ち時間の短縮）
+    function queueJapanesePart(sessionId, key, displayLabel, jaText) {
       const formattedJa = formatJapaneseForSpeech(jaText) || jaText;
       const jaUtterance = new SpeechSynthesisUtterance(formattedJa);
       jaUtterance.lang = 'ja-JP';
@@ -1539,13 +1578,13 @@
       if (jaVoice) jaUtterance.voice = jaVoice;
       trackUtterance(jaUtterance);
       let settled = false;
+      let safetyTimer = null;
       const done = () => {
         if (settled) return;
         settled = true;
         clearTimeout(safetyTimer);
         finishSpeaking(sessionId, key);
       };
-      const safetyTimer = setTimeout(done, 5000);
       jaUtterance.onstart = () => {
         if (state.speakSessionId !== sessionId) return;
         speakingLabel.textContent = `[JA] ${displayLabel} → 「${jaText}」`;
@@ -1554,8 +1593,13 @@
       };
       jaUtterance.onend = done;
       jaUtterance.onerror = done;
-      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
       window.speechSynthesis.speak(jaUtterance);
+      // 英語が終わった時点から5秒たっても終わらなければ、表示だけ消す
+      return {
+        arm() {
+          if (!settled && !safetyTimer) safetyTimer = setTimeout(done, 5000);
+        },
+      };
     }
 
     function speakText(text, key, displayLabel, jaText = '') {
@@ -1591,13 +1635,12 @@
       trackUtterance(enUtterance);
 
       let enSettled = false;
+      let jaHandle = null;
       const handleEnglishComplete = () => {
         if (enSettled || state.speakSessionId !== sessionId) return;
         enSettled = true;
         if (shouldSpeakJa) {
-          state.jaDelayTimer = setTimeout(() => {
-            speakJapanesePart(sessionId, key, displayLabel, jaText);
-          }, 260);
+          if (jaHandle) jaHandle.arm();
         } else {
           finishSpeaking(sessionId, key);
         }
@@ -1622,6 +1665,7 @@
         if (state.speakSessionId !== sessionId) return;
         if (window.speechSynthesis.paused) window.speechSynthesis.resume();
         window.speechSynthesis.speak(enUtterance);
+        if (shouldSpeakJa) jaHandle = queueJapanesePart(sessionId, key, displayLabel, jaText);
       }, 40);
     }
 
@@ -1704,6 +1748,34 @@
       { key: 'daily', label: '日常系', score: (v) => Number(v.freq && v.freq.daily) || 0 },
     ];
     // 分野タグ（単語ごとに手作業で分類）e=英検系 b=ビジネス系 x=大学受験系 k=洋書系 d=日常系。複数の分野に入る単語もある。
+    // 出題実績（公開されている過去問で実際に出たことを確認できた単語だけ）
+    //  e: 英検1級で最後に出た年 / p: 英検準1級で最後に出た年 / u: 大学入試（確認できた大学のうち偏差値が高いほう）/ f: 出てきた形（見出し語と違うとき）
+// 雑誌の掲載例（Merriam-Webster の用例ページで確認できた最新年。TIME > The Economist > Newsweek の優先順）
+const MAGAZINE_RECORDS = {"catalyst":["TIME","2026年"],"chimera":["TIME","2024年"],"corroborate":["Newsweek","2025年"],"dichotomy":["TIME","2022年"],"entrench":["Newsweek","2025年"],"equivocal":["TIME","2020年"],"erode":["TIME","2026年"],"exacerbate":["TIME","2024年"],"hegemony":["TIME","2026年"],"precipitate":["TIME","2024年"],"proliferate":["TIME","2026年"],"ameliorate":["TIME","2023年"],"abhor":["TIME","2024年"],"abate":["TIME","2017年"],"conundrum":["Newsweek","2025年"],"tenuous":["TIME","2024年"],"shelve":["TIME","2026年"],"abjure":["The Economist","2018年"],"admonish":["TIME","2019年"],"antipathy":["Newsweek","2016年"],"assiduous":["The Economist","2020年"],"cacophony":["The Economist","2018年"],"benevolent":["The Economist","2019年"],"capricious":["TIME","2026年"],"conciliatory":["TIME","2026年"],"conflate":["TIME","2018年"],"convene":["TIME","2023年"],"dearth":["Newsweek","2024年"],"lacuna":["The Economist","2020年"],"arbiter":["Newsweek","2024年"],"anomaly":["TIME","2023年"],"aesthetic":["TIME","2026年"],"ascendancy":["The Economist","2020年"],"discrepancy":["TIME","2019年"],"dissipate":["TIME","2018年"],"ephemeral":["TIME","2019年"],"empirical":["TIME","2024年"],"exorbitant":["TIME","2021年"],"fervent":["The Economist","2019年"],"feasible":["Newsweek","2017年"],"flout":["TIME","2020年"],"futile":["TIME","2025年"],"frugal":["The Economist","2021年"],"hubris":["TIME","2025年"],"impetus":["TIME","2026年"],"inchoate":["The Economist","2018年"],"indolent":["TIME","2022年"],"inexorable":["The Economist","2020年"],"incumbent":["TIME","2026年"],"inimical":["TIME","2025年"],"intransigent":["The Economist","2018年"],"infamous":["Newsweek","2025年"],"innocuous":["Newsweek","2024年"],"lament":["TIME","2023年"],"onerous":["TIME","2025年"],"pernicious":["The Economist","2019年"],"panacea":["TIME","2021年"],"paradox":["TIME","2025年"],"pervasive":["TIME","2026年"],"quandary":["TIME","2021年"],"ramification":["The Economist","2019年"],"recalcitrant":["The Economist","2020年"],"reconcile":["TIME","2025年"],"redundant":["TIME","2019年"],"reticent":["TIME","2019年"],"salient":["TIME","2017年"],"spurious":["TIME","2025年"],"rhetoric":["TIME","2025年"],"substantiate":["TIME","2025年"],"fallacy":["TIME","2024年"],"idiosyncrasy":["The Economist","2019年"],"harbinger":["TIME","2025年"],"inherent":["The Economist","2018年"],"lucid":["TIME","2026年"],"stagnant":["TIME","2025年"],"obsolete":["TIME","2026年"],"transcend":["TIME","2026年"],"usurp":["The Economist","2020年"],"superfluous":["The Economist","2018年"],"tacit":["The Economist","2017年"],"unprecedented":["TIME","2023年"],"vacillate":["TIME","2019年"],"acquiesce":["TIME","2018年"],"abdicate":["The Economist","2018年"],"vindicate":["TIME","2025年"],"alacrity":["The Economist","2019年"],"affable":["TIME","2025年"],"belittle":["Newsweek","2018年"],"avarice":["TIME","2019年"],"berate":["The Economist","2017年"],"brazen":["The Economist","2020年"],"cajole":["TIME","2022年"],"castigate":["TIME","2026年"],"commensurate":["TIME","2025年"],"despondent":["TIME","2018年"],"deride":["TIME","2025年"],"diatribe":["TIME","2024年"],"egregious":["The Economist","2019年"],"eschew":["TIME","2017年"],"encroach":["TIME","2024年"],"fastidious":["TIME","2021年"],"impervious":["The Economist","2020年"],"fraught":["The Economist","2020年"],"gregarious":["TIME","2021年"],"haughty":["The Economist","2020年"],"morose":["The Economist","2019年"],"mollify":["The Economist","2020年"],"lucrative":["Newsweek","2025年"],"perpetuate":["Newsweek","2024年"],"dubious":["The Economist","2019年"],"plausible":["TIME","2025年"],"ascetic":["The Economist","2017年"],"burgeon":["TIME","2024年"],"derogatory":["TIME","2023年"],"exonerate":["TIME","2026年"],"impede":["TIME","2022年"],"placate":["The Economist","2020年"],"prodigal":["TIME","2018年"],"pacify":["Newsweek","2025年"],"rebuke":["TIME","2026年"],"refute":["TIME","2017年"],"repudiate":["TIME","2026年"],"scrupulous":["The Economist","2020年"],"shrewd":["The Economist","2019年"],"surmise":["Newsweek","2017年"],"volatile":["TIME","2017年"],"vilify":["TIME","2026年"],"contingency":["The Economist","2019年"],"conglomerate":["The Economist","2020年"],"equity":["TIME","2024年"],"fluctuate":["TIME","2026年"],"hedge":["TIME","2026年"],"coerce":["TIME","2026年"],"rudimentary":["TIME","2024年"],"reprieve":["TIME","2025年"],"rampant":["TIME","2026年"],"thwart":["TIME","2021年"],"zealous":["Newsweek","2024年"],"collateral":["TIME","2021年"],"delegate":["TIME","2025年"],"embezzle":["TIME","2026年"],"endorse":["TIME","2026年"],"invoice":["TIME","2025年"],"liability":["TIME","2023年"],"monopoly":["TIME","2026年"],"prerogative":["TIME","2018年"],"pivot":["TIME","2025年"],"quota":["TIME","2026年"],"remuneration":["The Economist","2017年"],"tariff":["TIME","2025年"],"trajectory":["TIME","2025年"],"unilateral":["TIME","2026年"],"vested":["TIME","2025年"],"verbose":["TIME","2020年"],"overt":["TIME","2026年"],"resolute":["TIME","2025年"],"proprietary":["TIME","2025年"],"subsidiary":["The Economist","2020年"],"arbitrary":["TIME","2025年"],"blunt":["TIME","2025年"],"discern":["The Economist","2018年"],"contemplate":["TIME","2024年"],"deem":["TIME","2025年"],"disrupt":["TIME","2026年"],"distort":["TIME","2026年"],"evoke":["TIME","2025年"],"endeavor":["TIME","2018年"],"embrace":["TIME","2026年"],"eligible":["TIME","2025年"],"exploit":["TIME","2026年"],"hostile":["TIME","2026年"],"impair":["The Economist","2019年"],"inhibit":["TIME","2025年"],"negligible":["The Economist","2018年"],"nurture":["TIME","2026年"],"plight":["TIME","2025年"],"prevail":["TIME","2024年"],"paramount":["TIME","2025年"],"repress":["TIME","2018年"],"reluctant":["TIME","2022年"],"sheer":["TIME","2026年"],"ridicule":["TIME","2026年"],"skeptical":["TIME","2026年"],"indispensable":["TIME","2026年"],"orthodox":["TIME","2026年"],"plunge":["TIME","2026年"],"refrain":["TIME","2025年"],"rigorous":["TIME","2023年"],"arrears":["The Economist","2019年"],"defy":["TIME","2026年"],"foresee":["TIME","2026年"],"mediocre":["TIME","2026年"],"perceive":["TIME","2026年"],"render":["TIME","2026年"],"retain":["TIME","2024年"],"soar":["TIME","2025年"],"sustain":["The Economist","2018年"],"withstand":["TIME","2026年"],"pledge":["TIME","2026年"],"scalable":["TIME","2022年"]};
+// 公開された語彙リストでの掲載（t=TOEIC Service List 1.2〔TOEIC対策教材の約150万語コーパスから作られたリスト〕、a=Academic Word List〔Coxhead 2000〕）
+const TEST_LISTS = {t:["attain", "delegate", "discrepancy", "eligible", "foster", "infer", "plausible", "reinforce", "allocate", "ample", "audit", "bankruptcy", "compliance", "dividend", "downsize", "entrepreneur", "facilitate", "fluctuate", "franchise", "inventory", "invoice", "merger", "portfolio", "recession", "reimburse", "subsidize", "turnover", "waive", "abide", "adhere", "soar", "disrupt", "oblige", "resemble", "steer"],a:["allocate", "arbitrary", "attain", "coherent", "constitute", "discrete", "distort", "empirical", "erode", "exploit", "implement", "implicit", "impose", "incentive", "inevitable", "infer", "inherent", "inhibit", "intrinsic", "offset", "perceive", "reinforce", "retain", "rigid", "sustain"]};
+// ネット上の過去問集計サイトで、その大学の過去10年ほどの英語入試で頻出と載っていた語（京大＞一橋＞東京科学大＞慶應の優先順。[大学名, 出てきた形]）
+const WEB_UNIV = {"trajectory":["京大",""],"sheer":["京大",""],"pervasive":["京大",""],"prudent":["京大",""],"illuminate":["京大",""],"sophisticated":["京大",""],"profound":["京大","profoundly"],"surpass":["京大",""],"nurture":["京大",""],"retain":["京大",""],"exploit":["京大",""],"outsource":["京大",""],"vulnerable":["京大",""],"inherent":["京大","inherently"],"inevitable":["京大",""],"ensue":["一橋",""],"condone":["一橋",""],"perceive":["一橋",""],"undergo":["一橋",""],"consensus":["一橋",""],"prejudice":["一橋",""],"subtle":["一橋",""],"impede":["一橋",""],"perpetuate":["一橋",""],"reconcile":["一橋",""],"monopoly":["一橋",""],"complacent":["一橋","complacency"],"indignant":["一橋","indignation"],"entail":["東京科学大",""],"viable":["東京科学大",""],"distort":["東京科学大",""],"elaborate":["東京科学大",""],"resemble":["東京科学大",""],"disrupt":["東京科学大",""],"infer":["東京科学大",""],"compel":["東京科学大",""],"facilitate":["東京科学大",""],"yield":["東京科学大",""],"enforce":["東京科学大","enforcer"],"fallacy":["東京科学大",""],"futile":["東京科学大",""],"blunt":["東京科学大",""],"contend":["慶應",""],"resilient":["慶應",""],"exert":["慶應",""],"render":["慶應",""],"allocate":["慶應",""],"mitigate":["慶應",""],"plausible":["慶應",""],"conspicuous":["慶應",""],"defy":["慶應",""],"prone":["慶應",""],"withhold":["慶應",""],"fluctuate":["慶應",""],"susceptible":["慶應",""],"condemn":["慶應",""],"refute":["慶應",""],"arbitrary":["慶應",""],"rigorous":["慶應",""],"withstand":["慶應",""],"poignant":["慶應",""],"incessant":["慶應",""],"penchant":["慶應",""],"intrinsic":["慶應",""],"ubiquitous":["慶應",""],"castigate":["慶應",""],"alleviate":["慶應",""],"dearth":["慶應",""],"dubious":["慶應",""],"panacea":["慶應",""],"plunge":["慶應",""],"autonomy":["慶應",""],"elicit":["慶應",""],"discern":["慶應",""],"compliance":["慶應",""],"profitability":["慶應",""],"cacophony":["慶應",""],"culminate":["慶應",""],"endorse":["慶應",""],"rhetoric":["慶應",""],"evoke":["慶應",""],"articulate":["慶應",""],"rampant":["慶應",""],"implicit":["慶應","implicitly"]};
+const EXAM_RECORDS = {"fervent":{"e":{"y":"2026年"}},"reticent":{"e":{"y":"2026年"}},"inimical":{"e":{"y":"2026年"}},"penchant":{"e":{"y":"2026年"}},"adjourn":{"e":{"y":"2026年"}},"leverage":{"e":{"y":"2026年"}},"substantiate":{"e":{"y":"2026年"}},"complacent":{"e":{"y":"2026年"}},"defunct":{"e":{"y":"2026年"}},"obstinate":{"e":{"y":"2026年"},"u":{"u":"早稲田 (法)","y":"2025年"}},"repudiate":{"e":{"y":"2026年"}},"consolidate":{"e":{"y":"2026年"}},"alleviate":{"e":{"y":"2026年"}},"bolster":{"e":{"y":"2026年"}},"lament":{"e":{"y":"2026年"}},"dissipate":{"e":{"y":"2026年"}},"incumbent":{"e":{"y":"2026年"}},"inherent":{"e":{"y":"2026年"}},"auspicious":{"e":{"y":"2026年"}},"dubious":{"e":{"y":"2026年"}},"lucrative":{"e":{"y":"2026年"}},"staunch":{"e":{"y":"2026年"}},"dearth":{"e":{"y":"2026年"}},"entail":{"e":{"y":"2026年"}},"placate":{"e":{"y":"2026年"}},"alacrity":{"e":{"y":"2026年"}},"flout":{"e":{"y":"2026年"}},"ambivalent":{"e":{"y":"2026年"}},"appease":{"e":{"y":"2025年"}},"rescind":{"e":{"y":"2025年"}},"fastidious":{"e":{"y":"2025年"}},"cajole":{"e":{"y":"2025年"}},"redeem":{"e":{"y":"2025年"}},"belittle":{"e":{"y":"2025年"}},"ascetic":{"e":{"y":"2025年"}},"tacit":{"e":{"y":"2025年"}},"intangible":{"e":{"y":"2025年"}},"extol":{"e":{"y":"2025年"}},"hamper":{"e":{"y":"2024年"}},"marginal":{"e":{"y":"2024年","f":"marginally"}},"deterrent":{"e":{"y":"2024年"}},"profound":{"e":{"y":"2023年"}},"superfluous":{"e":{"y":"2023年"}},"adamant":{"e":{"y":"2023年"}},"articulate":{"e":{"y":"2023年"}},"plummet":{"e":{"y":"2023年"}},"acquiesce":{"e":{"y":"2023年"}},"inept":{"e":{"y":"2023年"}},"scrutinize":{"e":{"y":"2023年"},"u":{"u":"早稲田 (理工)","y":"2024年","f":"scrutiny"}},"decimate":{"e":{"y":"2023年"}},"viable":{"e":{"y":"2023年"}},"pristine":{"e":{"y":"2023年"}},"squander":{"e":{"y":"2023年"}},"trajectory":{"e":{"y":"2023年"}},"capitulate":{"e":{"y":"2026年","f":"capitulation"}},"equivocal":{"e":{"y":"2026年","f":"equivocated"}},"converge":{"e":{"y":"2026年","f":"convergence"},"u":{"u":"早稲田 (文化構想)","y":"2024年"}},"futile":{"e":{"y":"2025年","f":"futility"}},"conciliatory":{"e":{"y":"2025年","f":"conciliated"}},"embrace":{"u":{"u":"早稲田 (商)","y":"2025年"}},"implement":{"u":{"u":"早稲田 (商)","y":"2025年"}},"proliferate":{"u":{"u":"早稲田 (社会科学)","y":"2025年","f":"proliferation"}},"drastic":{"u":{"u":"早稲田 (商)","y":"2025年"},"p":{"y":"2026年"}},"skeptical":{"u":{"u":"早稲田 (商)","y":"2025年","f":"skepticism"}},"mandate":{"u":{"u":"早稲田 (商)","y":"2025年"}},"sustain":{"u":{"u":"早稲田 (社会科学)","y":"2025年"}},"abolish":{"u":{"u":"早稲田 (商)","y":"2025年"}},"ridicule":{"u":{"u":"早稲田 (商)","y":"2025年"}},"undermine":{"u":{"u":"早稲田 (社会科学)","y":"2025年"}},"eligible":{"u":{"u":"早稲田 (社会科学)","y":"2025年"}},"foster":{"u":{"u":"早稲田 (国際教養)","y":"2025年"}},"prevail":{"u":{"u":"早稲田 (国際教養)","y":"2025年"}},"indispensable":{"u":{"u":"早稲田 (国際教養)","y":"2025年"}},"trepidation":{"u":{"u":"早稲田 (法)","y":"2025年"}},"precipitate":{"u":{"u":"早稲田 (文化構想)","y":"2024年"}},"transcend":{"u":{"u":"早稲田 (文化構想)","y":"2024年"}},"adhere":{"u":{"u":"早稲田 (文化構想)","y":"2024年"}},"hegemony":{"u":{"u":"早稲田 (文化構想)","y":"2024年"}},"aesthetic":{"u":{"u":"早稲田 (文化構想)","y":"2024年"}},"provoke":{"u":{"u":"早稲田 (文化構想)","y":"2024年"}},"discrete":{"u":{"u":"早稲田 (文化構想)","y":"2024年"}},"adverse":{"u":{"u":"早稲田 (理工)","y":"2024年"}},"autonomy":{"p":{"y":"2025年"}},"ameliorate":{"u":{"u":"早稲田 (理工)","y":"2024年"}},"empirical":{"u":{"u":"早稲田 (理工)","y":"2024年"}},"confine":{"p":{"y":"2026年"}},"inhibit":{"p":{"y":"2026年"}},"endorse":{"p":{"y":"2026年"}},"forecast":{"p":{"y":"2026年"}},"redundant":{"p":{"y":"2026年"}},"renounce":{"p":{"y":"2026年"}},"pledge":{"p":{"y":"2026年"}},"portfolio":{"p":{"y":"2026年"}},"yield":{"p":{"y":"2026年"}},"abide":{"p":{"y":"2025年"}},"discrepancy":{"u":{"u":"ICU","y":"2025年","f":"discrepancies"}},"intricate":{"u":{"u":"ICU","y":"2025年"}}};
+
+    function examRecordHTML(id) {
+      const r = EXAM_RECORDS[id] || {};
+      const g = MAGAZINE_RECORDS[id];
+      const tf = TEST_LISTS.t.includes(id), af = TEST_LISTS.a.includes(id);
+      const wu = WEB_UNIV[id];
+      if (!Object.keys(r).length && !g && !tf && !af && !wu) return '';
+      const form = (f) => (f ? `<span class="text-slate-400"> (${f})</span>` : '');
+      const parts = [];
+      if (r.e) parts.push(`<span><b class="font-semibold text-indigo-800">英検1級</b> ${r.e.y}${form(r.e.f)}</span>`);
+      if (r.p) parts.push(`<span><b class="font-semibold text-indigo-800">英検準1級</b> ${r.p.y}${form(r.p.f)}</span>`);
+      if (r.u) parts.push(`<span><b class="font-semibold text-indigo-800">${r.u.u}</b> ${r.u.y}${form(r.u.f)}</span>`);
+      if (wu) parts.push(`<span><b class="font-semibold text-indigo-800">${wu[0]}</b> 出題${wu[1] ? `<span class="text-slate-400"> (${wu[1]})</span>` : ''}</span>`);
+      if (g) parts.push(`<span><b class="font-semibold text-indigo-800">${g[0]}掲載</b> ${g[1]}</span>`);
+      if (tf) parts.push(`<span><b class="font-semibold text-indigo-800">TOEIC頻出</b></span>`);
+      if (af) parts.push(`<span><b class="font-semibold text-indigo-800">論文頻出</b></span>`);
+      return `<p class="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-600">${parts.join('')}</p>`;
+    }
+
     const FIELD_TAGS = {
       ambivalent: 'exd',
       catalyst: 'ex',
@@ -2643,7 +2715,6 @@
                 >
                   ${mastered ? '✓ 覚えた' : '覚えた印'}
                 </button>
-                ${createSrsBadgeHTML(item.id)}
               </div>
               <button
                 type="button"
@@ -2683,6 +2754,7 @@
                        }
                      </p>`
               }
+              ${examRecordHTML(item.id)}
             </div>
 
             <div class="rounded-xl bg-slate-50/90 border border-slate-200/70 px-3.5 py-2.5 space-y-1">
@@ -2780,39 +2852,43 @@
       return { eligible, active, fresh, weak, scoped };
     }
 
-    function createSrsBadgeHTML(id) {
+    function isDoneWord(id) {
       const s = state.srs[id];
-      if (!s) return '';
-      const dots = Array.from(
-        { length: 5 },
-        (_, i) => `<span class="w-1.5 h-1.5 rounded-full ${i < s.box ? 'bg-indigo-500' : 'bg-slate-200'}"></span>`
-      ).join('');
-      return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-slate-200/80 bg-white" title="定着度 ${s.box} / 5">
-        <span class="inline-flex gap-0.5">${dots}</span>
-        ${s.wrong > 0 ? `<span class="text-[11px] font-semibold text-rose-600">誤答${s.wrong}</span>` : ''}
-      </span>`;
+      return state.masteredIds.has(id) || !!(s && s.box >= 2);
+    }
+
+    function renderFieldProgress(eligible) {
+      const box = document.getElementById('field-progress');
+      if (!box) return;
+      box.innerHTML = FIELD_META.map((f) => {
+        const words = eligible.filter((v) => inField(v, f.key));
+        const done = words.filter((v) => isDoneWord(v.id)).length;
+        const pctv = words.length ? Math.round((done / words.length) * 100) : 0;
+        return `<li class="flex items-center gap-2 text-xs text-slate-600">
+          <span class="w-[4.5rem] shrink-0 font-medium text-slate-700">${f.label}</span>
+          <div class="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden" role="img" aria-label="${f.label}の習得 ${pctv}%"><div class="h-full bg-emerald-500" style="width:${pctv}%"></div></div>
+          <span class="w-[5.5rem] shrink-0 text-right tabular-nums"><b class="font-semibold text-slate-800">${pctv}%</b> <span class="text-slate-400">${done}/${words.length}</span></span>
+        </li>`;
+      }).join('');
     }
 
     function renderStudyPanel() {
       const { eligible, scoped } = getStudyPools();
       let nDone = 0;
-      let nSolid = 0;
       let nLearning = 0;
       let nFresh = 0;
       eligible.forEach((v) => {
         const s = state.srs[v.id];
-        if (state.masteredIds.has(v.id) || (s && s.box >= 5)) nDone++;
+        // 習得＝「覚えた」にした単語、または最後の回答が正解の単語（1回正解すれば習得）
+        if (isDoneWord(v.id)) nDone++;
         else if (!s) nFresh++;
-        else if (s.box >= 3) nSolid++;
         else nLearning++;
       });
       const total = eligible.length || 1;
       const pct = (n) => `${((n / total) * 100).toFixed(1)}%`;
       document.getElementById('study-bar-done').style.width = pct(nDone);
-      document.getElementById('study-bar-solid').style.width = pct(nSolid);
       document.getElementById('study-bar-learning').style.width = pct(nLearning);
       document.getElementById('study-n-done').textContent = String(nDone);
-      document.getElementById('study-n-solid').textContent = String(nSolid);
       document.getElementById('study-n-learning').textContent = String(nLearning);
       document.getElementById('study-n-fresh').textContent = String(nFresh);
 
@@ -2829,6 +2905,15 @@
       const startBtn = document.getElementById('btn-start-scope');
       startBtn.disabled = scopeCount === 0;
       startBtn.textContent = scopeCount > 0 ? `クイズを始める（${Math.min(QUIZ_SIZE, scopeCount)}問）` : '対象の単語がありません';
+      const survBtn = document.getElementById('btn-start-survival');
+      survBtn.disabled = scopeCount === 0;
+      const gm = loadGame();
+      const bests = [];
+      if (gm.survivalBest) bests.push(`サバイバル ${gm.survivalBest}問`);
+      if (gm.bestScore) bests.push(`10問クイズ ${gm.bestScore}点`);
+      if (gm.bestCombo) bests.push(`最高コンボ ${gm.bestCombo}`);
+      document.getElementById('game-best').textContent = bests.length ? `自己ベスト：${bests.join(' ・ ')}` : '';
+      renderFieldProgress(eligible);
       document.getElementById('scope-note').textContent =
         state.field !== 'all'
           ? `上で選んだ「${fieldLabel(state.field)}」の単語が対象です`
@@ -3121,7 +3206,8 @@
       return { options, correctIndex: options.indexOf(correctLabel) };
     }
 
-    function startQuiz(mode, retryItems = null, baseMode = mode) {
+    function startQuiz(mode, retryItems = null, baseMode = mode, opts = {}) {
+      const survival = !!opts.survival;
       const { scoped } = getStudyPools();
       let items;
       let label;
@@ -3131,13 +3217,18 @@
       } else {
         // weak / fresh / all
         const pool = scoped[mode] || [];
-        items = mode === 'all' ? shuffle(pool).slice(0, QUIZ_SIZE) : shuffle(pool.slice(0, QUIZ_SIZE));
+        if (survival) items = shuffle(pool);
+        else items = mode === 'all' ? shuffle(pool).slice(0, QUIZ_SIZE) : shuffle(pool.slice(0, QUIZ_SIZE));
         const names = { weak: '間違えた単語のみ', fresh: '未クイズ単語のみ', all: '全単語' };
         label = names[mode] + (state.field !== 'all' ? `（${fieldLabel(state.field)}）` : state.category === 'all' ? '' : `（${CATEGORY_JA[state.category]}）`);
+        if (survival) label = `サバイバル・${label}`;
       }
       if (items.length === 0) return;
       stopSpeech();
-      state.quiz = { mode, baseMode, label, items, idx: 0, results: [], current: null, phase: 'question' };
+      state.quiz = {
+        mode, baseMode, label, items, idx: 0, results: [], current: null, phase: 'question',
+        survival, lives: SURVIVAL_LIVES, combo: 0, maxCombo: 0, score: 0, gameResult: null,
+      };
       quizModal.classList.remove('hidden');
       quizModal.classList.add('flex');
       document.body.classList.add('overflow-hidden');
@@ -3177,17 +3268,72 @@
       const correct = index === cur.correctIndex;
       recordAnswer(cur.item.id, correct);
       quiz.results.push({ item: cur.item, correct });
+      if (correct) {
+        quiz.combo += 1;
+        if (quiz.combo > quiz.maxCombo) quiz.maxCombo = quiz.combo;
+        cur.gain = 100 + 20 * Math.min(quiz.combo - 1, 9);
+        quiz.score += cur.gain;
+      } else {
+        quiz.combo = 0;
+        cur.gain = 0;
+        if (quiz.survival) quiz.lives = Math.max(0, quiz.lives - 1);
+      }
+      cur.comboAfter = quiz.combo;
       quiz.phase = 'feedback';
       renderQuiz();
       if (cur.type === 'ja2en') quizSpeak(cur.item);
+    }
+
+    function finishGame(quiz) {
+      const g = loadGame();
+      const res = {};
+      if (quiz.survival) {
+        const right = quiz.results.filter((r) => r.correct).length;
+        const prev = g.survivalBest || 0;
+        if (right > prev) {
+          g.survivalBest = right;
+          if (prev > 0) res.newSurvival = true;
+        }
+      } else if (quiz.mode !== 'retry' && quiz.items.length === QUIZ_SIZE) {
+        const prev = g.bestScore || 0;
+        if (quiz.score > prev) {
+          g.bestScore = quiz.score;
+          if (prev > 0) res.newScore = true;
+        }
+      }
+      if (quiz.mode !== 'retry') {
+        const prevC = g.bestCombo || 0;
+        if (quiz.maxCombo > prevC) {
+          g.bestCombo = quiz.maxCombo;
+          if (prevC > 0) res.newCombo = true;
+        }
+      }
+      saveGame(g);
+      quiz.gameResult = res;
+    }
+
+    function updateGameBar(quiz) {
+      document.getElementById('quiz-score').textContent = String(quiz.score);
+      const comboEl = document.getElementById('quiz-combo');
+      comboEl.textContent = `コンボ ×${quiz.combo}`;
+      comboEl.className = quiz.combo >= 2 ? 'tabular-nums font-semibold text-amber-600' : 'tabular-nums text-slate-400';
+      const livesEl = document.getElementById('quiz-lives');
+      if (quiz.survival) {
+        livesEl.textContent = '♥'.repeat(quiz.lives) + '♡'.repeat(SURVIVAL_LIVES - quiz.lives);
+        livesEl.setAttribute('aria-label', `ライフ ${quiz.lives}`);
+      } else {
+        livesEl.textContent = '';
+        livesEl.removeAttribute('aria-label');
+      }
     }
 
     function nextQuestion() {
       const quiz = state.quiz;
       if (!quiz || quiz.phase !== 'feedback') return;
       quiz.idx += 1;
-      if (quiz.idx >= quiz.items.length) {
+      if (quiz.idx >= quiz.items.length || (quiz.survival && quiz.lives <= 0)) {
         quiz.phase = 'result';
+        finishGame(quiz);
         stopSpeech();
         renderQuiz();
       } else {
@@ -3195,7 +3341,7 @@
       }
     }
 
-    function createQuestionHTML(cur, phase) {
+    function createQuestionHTML(cur, phase, gameLives = null) {
       const { item, type, options, correctIndex, chosen } = cur;
       const answered = phase === 'feedback';
       const correct = answered && chosen === correctIndex;
@@ -3271,7 +3417,15 @@
         const nextText = correct ? '' : '「間違えた単語のみ」でもう一度挑戦できます';
         feedbackHTML = `
           <div class="rounded-2xl border ${correct ? 'border-emerald-200 bg-emerald-50/60' : 'border-rose-200 bg-rose-50/60'} p-4 space-y-2">
-            <p class="font-semibold ${correct ? 'text-emerald-800' : 'text-rose-800'}">${correct ? '正解です' : unknownChosen ? '分からなくても大丈夫。次回がんばろう！' : '不正解'}</p>
+            <p class="font-semibold ${correct ? 'text-emerald-800' : 'text-rose-800'}">${correct ? '正解です' : unknownChosen ? '分からなくても大丈夫。次回がんばろう！' : '不正解'}${
+              correct && cur.gain
+                ? `<span class="ml-2 text-xs font-semibold text-amber-600">+${cur.gain}${cur.comboAfter >= 2 ? `（${cur.comboAfter}コンボ）` : ''}</span>`
+                : ''
+            }${
+              !correct && gameLives !== null
+                ? `<span class="ml-2 text-xs font-semibold text-rose-500">ライフ ${gameLives}</span>`
+                : ''
+            }</p>
             <p class="flex items-baseline gap-2 flex-wrap">
               <span class="font-serif text-2xl font-semibold text-rose-600">${item.stressMarkup}</span>
               <span class="font-sans tracking-wide text-xs text-slate-600">${ipa}</span>
@@ -3308,12 +3462,24 @@
       const missed = [...missedMap.values()];
       const { scoped } = getStudyPools();
       const canContinue = (scoped[quiz.baseMode] || []).length > 0;
+      const gr = quiz.gameResult || {};
+      const chip = (t) => `<span class="inline-block ml-1.5 align-middle px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">${t}</span>`;
+      const g = loadGame();
+      const cleared = quiz.survival && quiz.lives > 0;
+      const mainHTML = quiz.survival
+        ? `<p class="font-serif text-5xl font-semibold text-slate-900 tabular-nums">${right} <span class="text-2xl text-slate-400">問正解</span></p>
+           <p class="text-sm text-slate-600">${cleared ? '全問クリア！' : 'ライフがなくなりました'}${gr.newSurvival ? chip('自己ベスト更新') : ''}</p>`
+        : `<p class="font-serif text-5xl font-semibold text-slate-900 tabular-nums">${right} <span class="text-2xl text-slate-400">/ ${total}</span></p>
+           <p class="text-sm text-slate-600">正答率 ${pct}%</p>`;
+      const gameHTML = `
+          <p class="text-sm text-slate-600 pt-1">スコア <b class="tabular-nums text-slate-900">${quiz.score}</b>${gr.newScore ? chip('自己ベスト更新') : ''}
+            <span class="mx-1.5 text-slate-300">|</span>最高コンボ <b class="tabular-nums text-slate-900">${quiz.maxCombo}</b>${gr.newCombo ? chip('更新') : ''}</p>
+          <p class="text-xs text-slate-500">${quiz.survival ? `サバイバル自己ベスト ${g.survivalBest || 0}問` : g.bestScore ? `自己ベスト ${g.bestScore}点` : ''}</p>`;
 
       quizBody.innerHTML = `
         <div class="rounded-2xl border border-slate-200/80 bg-white p-6 text-center space-y-1">
           <p class="text-xs font-medium text-slate-500">${quiz.label}</p>
-          <p class="font-serif text-5xl font-semibold text-slate-900 tabular-nums">${right} <span class="text-2xl text-slate-400">/ ${total}</span></p>
-          <p class="text-sm text-slate-600">正答率 ${pct}%</p>
+          ${mainHTML}${gameHTML}
         </div>
         ${
           missed.length === 0
@@ -3343,7 +3509,7 @@
           }
           ${
             canContinue
-              ? `<button type="button" data-quiz-action="again" class="${btnBase} ${missed.length > 0 ? 'border border-slate-200 bg-white text-slate-700 hover:border-indigo-200' : 'bg-indigo-600 text-white hover:bg-indigo-700'}">次の${QUIZ_SIZE}問へ</button>`
+              ? `<button type="button" data-quiz-action="again" class="${btnBase} ${missed.length > 0 ? 'border border-slate-200 bg-white text-slate-700 hover:border-indigo-200' : 'bg-indigo-600 text-white hover:bg-indigo-700'}">${quiz.survival ? 'もう一度挑戦' : `次の${QUIZ_SIZE}問へ`}</button>`
               : ''
           }
           <button type="button" data-quiz-action="close" class="${btnBase} border border-slate-200 bg-white text-slate-700 hover:border-slate-300">閉じる</button>
@@ -3356,24 +3522,25 @@
       if (!quiz) return;
       const total = quiz.items.length;
       quizModeLabel.textContent = quiz.label;
+      updateGameBar(quiz);
 
       if (quiz.phase === 'result') {
         quizCounter.textContent = '結果';
-        quizProgress.style.width = '100%';
+        quizProgress.style.width = quiz.survival ? `${(quiz.lives / SURVIVAL_LIVES) * 100}%` : '100%';
         renderQuizResult();
         return;
       }
 
       const answered = quiz.idx + (quiz.phase === 'feedback' ? 1 : 0);
-      quizCounter.textContent = `${quiz.idx + 1} / ${total}`;
-      quizProgress.style.width = `${(answered / total) * 100}%`;
+      quizCounter.textContent = quiz.survival ? `${quiz.idx + 1}問目` : `${quiz.idx + 1} / ${total}`;
+      quizProgress.style.width = quiz.survival ? `${(quiz.lives / SURVIVAL_LIVES) * 100}%` : `${(answered / total) * 100}%`;
       const keepScroll = quizBody.scrollTop;
-      quizBody.innerHTML = createQuestionHTML(quiz.current, quiz.phase);
+      quizBody.innerHTML = createQuestionHTML(quiz.current, quiz.phase, quiz.survival ? quiz.lives : null);
       quizBody.scrollTop = quiz.phase === 'feedback' ? keepScroll : 0;
 
       if (quiz.phase === 'feedback') {
         quizFooter.innerHTML = `<button type="button" data-quiz-action="next" class="w-full px-4 py-3 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors">${
-          quiz.idx + 1 >= total ? '結果を見る' : '次の問題へ'
+          quiz.idx + 1 >= total || (quiz.survival && quiz.lives <= 0) ? '結果を見る' : '次の問題へ'
         }</button>`;
         const nextBtn = quizFooter.querySelector('[data-quiz-action="next"]');
         if (nextBtn) nextBtn.focus({ preventScroll: true });
@@ -3554,6 +3721,7 @@
     });
 
     document.getElementById('btn-start-scope').addEventListener('click', () => startQuiz(state.quizScope));
+    document.getElementById('btn-start-survival').addEventListener('click', () => startQuiz(state.quizScope, null, state.quizScope, { survival: true }));
     document.querySelectorAll('.scope-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.quizScope = btn.dataset.scope;
@@ -3594,7 +3762,7 @@
           break;
         }
         case 'again':
-          if (quiz) startQuiz(quiz.baseMode);
+          if (quiz) startQuiz(quiz.baseMode, null, quiz.baseMode, { survival: quiz.survival });
           break;
         case 'close':
           closeQuiz();
@@ -3631,6 +3799,54 @@
     }
     syncAccentButtons();
     render();
+
+    // ===== 日本語音声の事前ウォームアップ =====
+    // 最初の1回だけ、無音で日本語音声を呼んでおき、初回の読み上げの待ち時間を減らす
+    (function () {
+      if (!state.speechSupported) return;
+      const events = ['pointerdown', 'keydown', 'touchstart'];
+      function warm(e) {
+        events.forEach((n) => document.removeEventListener(n, warm, true));
+        try {
+          const t = e && e.target;
+          if (t && t.closest && t.closest('[data-speak-key], [data-quiz-action]')) return;
+          const ss = window.speechSynthesis;
+          if (ss.speaking || ss.pending) return;
+          const u = new SpeechSynthesisUtterance('あ');
+          u.lang = 'ja-JP';
+          u.volume = 0;
+          const v = pickJapaneseVoice();
+          if (v) u.voice = v;
+          ss.speak(u);
+        } catch (_) {}
+      }
+      events.forEach((n) => document.addEventListener(n, warm, true));
+    })();
+
+    // ===== クイズボックスの表示／非表示 =====
+    (function () {
+      const KEY = 'vocab_quizbox_hidden_v1';
+      const panel = document.getElementById('study-panel');
+      const btn = document.getElementById('btn-toggle-quizbox');
+      if (!panel || !btn) return;
+      function apply(hidden) {
+        panel.classList.toggle('qb-collapsed', hidden);
+        btn.textContent = hidden ? '表示' : '隠す';
+        btn.setAttribute('aria-expanded', String(!hidden));
+      }
+      let hidden = false;
+      try {
+        hidden = localStorage.getItem(KEY) === '1';
+      } catch (_) {}
+      apply(hidden);
+      btn.addEventListener('click', () => {
+        hidden = !hidden;
+        apply(hidden);
+        try {
+          localStorage.setItem(KEY, hidden ? '1' : '0');
+        } catch (_) {}
+      });
+    })();
   
     // ===== スマホ版／パソコン版の切り替え =====
     (function () {
@@ -3674,6 +3890,31 @@
       };
       if (mq.addEventListener) mq.addEventListener('change', onChange);
       sync();
+    })();
+  </script>
+  <button type="button" id="btn-to-top" aria-label="ページの一番上へ戻る" title="一番上へ戻る"
+    class="fixed right-4 z-40 inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-white/95 backdrop-blur px-3.5 py-2.5 text-xs font-semibold text-indigo-700 shadow-lg shadow-indigo-900/10 hover:bg-indigo-50 transition-opacity duration-200 opacity-0 pointer-events-none"
+    style="bottom: calc(1rem + env(safe-area-inset-bottom, 0px));">
+    <span aria-hidden="true">↑</span> トップへ
+  </button>
+  <script>
+    (function () {
+      var btn = document.getElementById('btn-to-top');
+      if (!btn) return;
+      var shown = false;
+      function update() {
+        var show = (window.pageYOffset || document.documentElement.scrollTop || 0) > 600;
+        if (show === shown) return;
+        shown = show;
+        btn.classList.toggle('opacity-0', !show);
+        btn.classList.toggle('pointer-events-none', !show);
+      }
+      window.addEventListener('scroll', update, { passive: true });
+      btn.addEventListener('click', function () {
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      });
+      update();
     })();
   </script>
 </body>
