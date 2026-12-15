@@ -1,0 +1,15 @@
+Copyright (c) sato726. All rights reserved.
+
+このアプリ（難単語爆速暗記アプリ）の、プログラム・単語の選び方と並べ方・語源の説明・図解・ギャグ・画面のデザインなどは、制作者 sato726 が著作権を持ちます。
+制作者の書面による許可なく、次のことをしてはいけません。
+  - 複製して配る、別の場所に公開する
+  - 内容を改変して配る、公開する
+  - 販売する、有料のサービスに組み込む、広告で収益を得る
+個人が、自分の学習のためにブラウザで開いて使うことは自由です。
+ご相談・許可の申請は、制作者（GitHub: sato726）にご連絡ください。
+
+All rights reserved. No part of this application, including its code, vocabulary
+selection and arrangement, etymology notes, illustrations, mnemonics and design, may be
+copied, redistributed, modified, sold or used commercially without the prior written
+permission of the copyright holder. Personal, non-commercial use in a web browser for
+one's own study is permitted.
